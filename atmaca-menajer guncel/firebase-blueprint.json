@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "UserSave": {
+      "title": "UserSave",
+      "description": "Private cloud save state for an authenticated Atmaca Menajer player.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the save owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubName": {
+          "type": "string",
+          "description": "Display name of the player's club.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "leagueTier": {
+          "type": "number",
+          "description": "Current league division (0: Super Lig, 1: 1. Lig, 2: 2. Lig, 3: 3. Lig)."
+        },
+        "leagueGroup": {
+          "type": "number",
+          "description": "Current group index inside 3. Lig (0..3)."
+        },
+        "ovr": {
+          "type": "number",
+          "description": "Current squad overall rating (integer 0..115)."
+        },
+        "save": {
+          "type": "object",
+          "description": "Native map holding the player's bounded club, squad (11 slots), card maps (<=100), economy (ap integer 0..250000, max +5000 per write), gacha history, and season records."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the cloud save was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest cloud save sync."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "clubName",
+        "leagueTier",
+        "leagueGroup",
+        "ovr",
+        "save",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicTeam": {
+      "title": "PublicTeam",
+      "description": "Non-PII public club entry for online multi-tier league matchmaking.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this team entry.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Club name displayed in league standings.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "ovr": {
+          "type": "number",
+          "description": "Club overall rating (integer 0..115)."
+        },
+        "leagueTier": {
+          "type": "number",
+          "description": "League tier index (0..3)."
+        },
+        "leagueGroup": {
+          "type": "number",
+          "description": "Group index for 3. Lig (0..3)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the public team was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the public team was last updated."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "name",
+        "ovr",
+        "leagueTier",
+        "leagueGroup",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSave" },
+      "description": "Private cloud save document strictly owned by userId."
+    },
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/PublicTeam" },
+      "description": "Public non-PII club rating & division entry keyed by owner UID."
+    }
+  }
+}

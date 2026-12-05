@@ -1,0 +1,366 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #06130e;
+  --leaf: #006b3f;
+  --sea: #00529b;
+  --gold: #ffd24a;
+  --mist: #8fb0a0;
+  --line: rgba(255, 255, 255, 0.09);
+  --red: #e5534b;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--ink);
+  color: #eef7f2;
+  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+}
+
+.font-display {
+  font-family: 'Big Shoulders Display', Impact, sans-serif;
+  font-weight: 900;
+  line-height: 0.92;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rarity card gradients */
+.r0 {
+  background: linear-gradient(150deg, #d3d9de, #808d96);
+}
+.r1 {
+  background: linear-gradient(150deg, #9ad6ff, #3f86d6);
+}
+.r2 {
+  background: linear-gradient(150deg, #dcb8ff, #8a55dc);
+}
+.r3 {
+  background: linear-gradient(150deg, #ffe58a, #c8921c);
+}
+.r4 {
+  background: linear-gradient(135deg, #7df0c0, #8f7bff 55%, #ff8ad8);
+}
+
+.tc-new {
+  animation: card-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes card-rise {
+  from {
+    transform: translateY(32px) rotate(-4deg);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) rotate(0);
+    opacity: 1;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.animate-float {
+  animation: float-slow 4.5s ease-in-out infinite;
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.65);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-pop {
+  animation: pop-in 0.32s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(42px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-sheet {
+  animation: sheet-up 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pitch-surface {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.04) 0 50%, transparent 50%) 0 0 / 100% 20%,
+    linear-gradient(#0b6a3f, #0a5532);
+}
+
+.goal-net {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 0 14px,
+    transparent 14px 28px
+  );
+}
+
+.timing-bar {
+  background: linear-gradient(
+    90deg,
+    #5a2824 0 25%,
+    #8a6a1c 25% 40%,
+    #1f9d5f 40% 60%,
+    #8a6a1c 60% 75%,
+    #5a2824 75%
+  );
+}
+
+.hero-bg {
+  background:
+    repeating-radial-gradient(
+      ellipse at 90% 130%,
+      transparent 0 16px,
+      rgba(255, 255, 255, 0.06) 16px 17px
+    ),
+    linear-gradient(155deg, var(--leaf) 10%, var(--sea) 120%);
+}
+
+@keyframes wish-spin {
+  from {
+    transform: rotate(0deg) scale(0.92);
+  }
+  to {
+    transform: rotate(180deg) scale(1.08);
+  }
+}
+
+@keyframes wish-meteor {
+  0% {
+    transform: translate(-55vw, -45vh) scale(0.4) rotate(32deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  65% {
+    transform: translate(0, 0) scale(1.15) rotate(32deg);
+    opacity: 1;
+  }
+  82% {
+    transform: translate(6vw, 5vh) scale(1.6) rotate(32deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(10vw, 8vh) scale(2.4) rotate(32deg);
+    opacity: 0;
+  }
+}
+
+@keyframes wish-burst {
+  0%,
+  55% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+  72% {
+    transform: scale(1.1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes wish-flash {
+  0%,
+  72% {
+    opacity: 0;
+  }
+  86% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-wish-spin {
+  animation: wish-spin 2.4s linear infinite;
+}
+
+.animate-wish-meteor {
+  animation: wish-meteor 2.1s cubic-bezier(0.22, 0.85, 0.35, 1) forwards;
+}
+
+.animate-wish-burst {
+  animation: wish-burst 2.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-wish-flash {
+  animation: wish-flash 2.35s ease-out forwards;
+}
+
+.game-panel {
+  background: linear-gradient(180deg, rgba(16, 38, 28, 0.92), rgba(9, 22, 16, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 28px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* Club UI Appearance Themes */
+[data-theme='night_storm'] {
+  --ink: #060d18;
+  --leaf: #0e4f7a;
+  --sea: #0a2a5e;
+  --gold: #5eead4;
+}
+[data-theme='night_storm'] .game-panel {
+  background: linear-gradient(180deg, rgba(14, 30, 52, 0.92), rgba(7, 15, 29, 0.96));
+}
+
+[data-theme='golden_cage'] {
+  --ink: #120f08;
+  --leaf: #5e4410;
+  --sea: #2a1d06;
+  --gold: #ffd24a;
+}
+[data-theme='golden_cage'] .game-panel {
+  background: linear-gradient(180deg, rgba(36, 28, 13, 0.92), rgba(18, 14, 7, 0.96));
+  border-color: rgba(255, 210, 74, 0.22);
+}
+
+[data-theme='northern_lights'] {
+  --ink: #071316;
+  --leaf: #0b6e68;
+  --sea: #243b6b;
+  --gold: #a7f3d0;
+}
+[data-theme='northern_lights'] .game-panel {
+  background: linear-gradient(180deg, rgba(12, 39, 44, 0.92), rgba(7, 21, 25, 0.96));
+  border-color: rgba(167, 243, 208, 0.2);
+}
+
+/* Outer Bezel Prestige Frames (strictly separated from inner merge-tier trims!) */
+.outer-frame-emerald {
+  background: linear-gradient(135deg, #6ee7b7, #059669 55%, #34d399);
+  box-shadow: 0 10px 26px -6px rgba(16, 185, 129, 0.55);
+}
+.outer-frame-wave {
+  background: linear-gradient(135deg, #7dd3fc, #0284c7 55%, #38bdf8);
+  box-shadow: 0 10px 26px -6px rgba(56, 189, 248, 0.55);
+}
+.outer-frame-champion {
+  background: linear-gradient(135deg, #fef08a, #d97706 55%, #ffd24a);
+  box-shadow: 0 12px 28px -6px rgba(255, 210, 74, 0.65);
+}
+
+/* Inner Card Merge Milestone Rim (Sv.3 Silver, Sv.6 Gold Leader) */
+.merge-rim-3 {
+  box-shadow:
+    inset 0 0 0 2px rgba(226, 232, 240, 0.9),
+    inset 0 0 14px rgba(226, 232, 240, 0.25);
+}
+.merge-rim-6 {
+  box-shadow:
+    inset 0 0 0 2.5px rgba(255, 210, 74, 0.96),
+    inset 0 0 18px rgba(255, 210, 74, 0.35);
+}
+
+.game-btn-gold {
+  background: linear-gradient(180deg, #ffe27a 0%, #f5be2e 100%);
+  color: #1b1500;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 4px 14px rgba(255, 210, 74, 0.25);
+}
+
+.game-btn-gold:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+@keyframes foil-sweep {
+  0% {
+    transform: translateX(-140%) rotate(22deg);
+  }
+  40%,
+  100% {
+    transform: translateX(220%) rotate(22deg);
+  }
+}
+
+.card-foil::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 100%
+  );
+  animation: foil-sweep 4.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes screen-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-5px, 2px, 0);
+  }
+  40% {
+    transform: translate3d(5px, -3px, 0);
+  }
+  60% {
+    transform: translate3d(-3px, 2px, 0);
+  }
+  80% {
+    transform: translate3d(3px, -1px, 0);
+  }
+}
+
+.animate-shake {
+  animation: screen-shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

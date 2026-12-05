@@ -1,0 +1,8 @@
+{
+  "name": "Atmaca Menajer",
+  "description": "Karadeniz ruhuyla kart toplama, kadro kurma, lig ve kupa mücadelesi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

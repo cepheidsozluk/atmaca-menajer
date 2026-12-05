@@ -1,0 +1,3 @@
+/* Başlangıç */
+nav();
+render();

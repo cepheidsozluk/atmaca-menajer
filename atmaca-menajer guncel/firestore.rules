@@ -1,0 +1,224 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidGameSaveMap(s, tier, group) {
+      return s is map &&
+        s.size() <= 40 &&
+        s.keys().hasAll([
+          'ap',
+          'off',
+          'leagueTier',
+          'leagueGroup',
+          'lu',
+          'kupaLu',
+          'cards',
+          'dupes',
+          'merges',
+          'shop'
+        ]) &&
+        s.ap is int &&
+        s.ap >= 0 &&
+        s.ap <= 250000 &&
+        s.off is int &&
+        s.off >= 0 &&
+        s.off <= 365 &&
+        s.leagueTier is int &&
+        s.leagueTier == tier &&
+        s.leagueGroup is int &&
+        s.leagueGroup == group &&
+        s.lu is list &&
+        s.lu.size() == 11 &&
+        (s.lu[0] == null || s.lu[0] is int) &&
+        s.kupaLu is list &&
+        s.kupaLu.size() == 11 &&
+        (s.kupaLu[0] == null || s.kupaLu[0] is int) &&
+        s.cards is map &&
+        s.cards.size() <= 100 &&
+        s.dupes is map &&
+        s.dupes.size() <= 100 &&
+        s.merges is map &&
+        s.merges.size() <= 100 &&
+        s.shop is map &&
+        s.shop.legendShards is int &&
+        s.shop.legendShards >= 0 &&
+        s.shop.legendShards <= 5 &&
+        s.shop.unlockedPresetSlots is int &&
+        s.shop.unlockedPresetSlots >= 1 &&
+        s.shop.unlockedPresetSlots <= 3 &&
+        (!('pullHistory' in s) || (s.pullHistory is list && s.pullHistory.size() <= 60 && (s.pullHistory.size() == 0 || s.pullHistory[0] is map))) &&
+        (!('dayAlerts' in s) || (s.dayAlerts is list && s.dayAlerts.size() <= 40 && (s.dayAlerts.size() == 0 || s.dayAlerts[0] is map))) &&
+        (!('seasonHistory' in s) || (s.seasonHistory is list && s.seasonHistory.size() <= 25 && (s.seasonHistory.size() == 0 || s.seasonHistory[0] is map)));
+    }
+
+    function isValidUserSave(data) {
+      return data.keys().hasAll([
+        'ownerUid',
+        'clubName',
+        'leagueTier',
+        'leagueGroup',
+        'ovr',
+        'save',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerUid',
+        'clubName',
+        'leagueTier',
+        'leagueGroup',
+        'ovr',
+        'save',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.ownerUid) &&
+      data.ownerUid == request.auth.uid &&
+      data.clubName is string &&
+      data.clubName.size() >= 1 &&
+      data.clubName.size() <= 32 &&
+      data.leagueTier is int &&
+      data.leagueTier >= 0 &&
+      data.leagueTier <= 3 &&
+      data.leagueGroup is int &&
+      data.leagueGroup >= 0 &&
+      data.leagueGroup <= 3 &&
+      data.ovr is int &&
+      data.ovr >= 0 &&
+      data.ovr <= 115 &&
+      isValidGameSaveMap(data.save, data.leagueTier, data.leagueGroup) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPublicTeam(data) {
+      return data.keys().hasAll([
+        'ownerUid',
+        'name',
+        'ovr',
+        'leagueTier',
+        'leagueGroup',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerUid',
+        'name',
+        'ovr',
+        'leagueTier',
+        'leagueGroup',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.ownerUid) &&
+      data.ownerUid == request.auth.uid &&
+      data.name is string &&
+      data.name.size() >= 1 &&
+      data.name.size() <= 32 &&
+      data.ovr is int &&
+      data.ovr >= 0 &&
+      data.ovr <= 115 &&
+      data.leagueTier is int &&
+      data.leagueTier >= 0 &&
+      data.leagueTier <= 3 &&
+      data.leagueGroup is int &&
+      data.leagueGroup >= 0 &&
+      data.leagueGroup <= 3 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Connection check doc
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    // Private cloud save document strictly owned by userId
+    match /users/{userId} {
+      allow get: if isValidId(userId) &&
+        isOwner(userId) &&
+        (resource == null || existing().ownerUid == request.auth.uid);
+      allow list: if isVerifiedUser() && existing().ownerUid == request.auth.uid;
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserSave(incoming()) &&
+        incoming().save.ap <= 25000 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserSave(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().save.ap <= (existing().save.ap is number ? existing().save.ap : 0) + 5000 &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'clubName',
+          'leagueTier',
+          'leagueGroup',
+          'ovr',
+          'save',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) &&
+        isOwner(userId) &&
+        existing().ownerUid == request.auth.uid;
+    }
+
+    // Public non-PII league entry keyed by owner UID
+    match /teams/{teamId} {
+      allow get: if isValidId(teamId) && isSignedIn();
+      allow list: if isSignedIn() && existing().leagueTier >= 0 && existing().leagueTier <= 3;
+      allow create: if isValidId(teamId) &&
+        isOwner(teamId) &&
+        isValidPublicTeam(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(teamId) &&
+        isOwner(teamId) &&
+        isValidPublicTeam(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'ovr',
+          'leagueTier',
+          'leagueGroup',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(teamId) &&
+        isOwner(teamId) &&
+        existing().ownerUid == request.auth.uid;
+    }
+  }
+}
